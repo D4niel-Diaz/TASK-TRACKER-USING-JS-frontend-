@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="header__title">
+                <i class="fas fa-tasks" aria-hidden="true"></i>
+                Student Task Tracker
+            </h1>
+            <div class="header__controls">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main">
+        <div class="container">
+            <!-- Task Input Section -->
+            <section class="task-input" aria-labelledby="task-input-title">
+                <h2 id="task-input-title" class="sr-only">Add New Task</h2>
+                <form class="task-form" id="taskForm">
+                    <div class="input-group">
+                        <label for="taskInput" class="sr-only">Task Description</label>
+                        <input 
+                            type="text" 
+                            id="taskInput" 
+                            class="task-input__field" 
+                            placeholder="Enter a new task..."
+                            required
+                            aria-describedby="task-help"
+                        >
+                        <!-- NEW: Due Date -->
+                        <label for="dueDate" class="sr-only">Due Date</label>
+                        <input
+                            type="date"
+                            id="dueDate"
+                            class="task-input__date"
+                            aria-label="Due date"
+                        >
+                        <!-- NEW: Priority -->
+                        <label for="prioritySelect" class="sr-only">Priority</label>
+                        <select id="prioritySelect" class="task-input__priority" aria-label="Priority">
+                            <option value="high">High</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <button type="submit" class="btn btn--primary" aria-label="Add task">
+                            <i class="fas fa-plus" aria-hidden="true"></i>
+                            Add Task
+                        </button>
+                    </div>
+                    <small id="task-help" class="input-help">Press Enter or click Add Task to create a new task</small>
+                </form>
+            </section>
+
+
+            <!-- Task Statistics -->
+            <section class="task-stats" aria-labelledby="stats-title">
+                <h2 id="stats-title" class="sr-only">Task Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-list" aria-hidden="true"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="totalTasks">0</span>
+                            <span class="stat-label">Total Tasks</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle" aria-hidden="true"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="completedTasks">0</span>
+                            <span class="stat-label">Completed</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="pendingTasks">0</span>
+                            <span class="stat-label">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task List Section -->
+            <section class="task-list-section" aria-labelledby="task-list-title">
+                <h2 id="task-list-title" class="section-title">Your Tasks</h2>
+                <div class="task-list" id="taskList" role="list" aria-live="polite">
+                    <div class="empty-state" id="emptyState">
+                        <i class="fas fa-clipboard-list empty-icon" aria-hidden="true"></i>
+                        <h3>Welcome to my Task Tracker!</h3>
+                        <p>Start by adding your first task above.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="footer__content">
+                <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                <strong>Daniel Diaz</strong> | Section: <strong>BSIT 3-4</strong>
+            </p>
+            <p class="footer__year">
+                 2025 Student Task Tracker
+            </p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
