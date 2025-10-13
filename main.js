@@ -37,15 +37,15 @@ class TaskTracker {
         const el = document.createElement('div');
         el.className = `notification notification--${type}`;
         el.innerHTML = `
-            <i class="fas fa-${this.getNotificationIcon(type)}"></i>
+            <span>${this.getNotificationIcon(type)}</span>
             <span>${message}</span>
         `;
         el.style.cssText = `
-            position: fixed; top: 20px; right: 20px; z-index: 1000;
-            background: var(--bg-secondary); color: var(--text-primary);
+            position: fixed; bottom: 20px; left: 20px; z-index: 1000;
+            background: var(--bg-surface); color: var(--text-primary);
             padding: 12px 16px; border: 1px solid var(--border-color);
             border-radius: 8px; box-shadow: var(--shadow-md); display: flex; gap: 8px;
-            animation: slideIn .3s ease-out; max-width: 300px; align-items: center;`;
+            animation: slideIn .3s ease-out; max-width: 320px; align-items: center;`;
         return el;
     }
 
@@ -81,7 +81,7 @@ class TaskTracker {
         if (this.themeToggle) {
             this.themeToggle.addEventListener('click', () => this.toggleTheme());
         }
-        // Keyboard shortcuts
+        // Removed explicit dark/light buttons to keep single toggle UX
         document.addEventListener('keydown', (e) => this.handleKeyboardShortcuts(e));
         
         // Event delegation for all task interactions
@@ -244,7 +244,11 @@ class TaskTracker {
     setTheme(theme, showNotification = true) {
         document.documentElement.setAttribute('data-theme', theme);
         localStorage.setItem('theme', theme);
-        if (this.themeIcon) this.themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        if (this.themeIcon) this.themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        if (this.themeToggle) {
+            this.themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+            this.themeToggle.setAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        }
         if (showNotification) this.showNotification(`Switched to ${theme} mode`, 'info');
     }
 
@@ -265,8 +269,8 @@ class TaskTracker {
         setTimeout(() => { notification.style.animation = 'fadeOut .3s ease-out'; setTimeout(() => notification.remove(), 300); }, 3000);
     }
     getNotificationIcon(type) {
-        const map = { success: 'check-circle', error: 'exclamation-circle', warning: 'exclamation-triangle', info: 'info-circle' };
-        return map[type] || 'info-circle';
+        const map = { success: '✅', error: '⚠️', warning: '⚠️', info: 'ℹ️' };
+        return map[type] || 'ℹ️';
     }
 
     // Utils

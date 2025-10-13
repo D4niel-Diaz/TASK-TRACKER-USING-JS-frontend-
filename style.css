@@ -1,13 +1,3 @@
-/* =============================
-   Minimal, Organized Stylesheet
-   - Layout: Flexbox/Grid only
-   - Dark mode via [data-theme]
-   - Priority colors (High/Medium/Low)
-   - Subtle hovers
-   - Responsive media queries
-   ============================= */
-
-/* ========== Variables ========== */
 :root {
     --bg-primary: #ffffff;
     --bg-surface: #f9fafb;   /* cards, form, list items */
@@ -23,6 +13,7 @@
     --shadow-md: 0 4px 8px rgba(0,0,0,.08);
 }
 
+
 [data-theme="dark"] {
     --bg-primary: #111827;
     --bg-surface: #1f2937;
@@ -32,6 +23,7 @@
 
     --shadow-md: 0 6px 12px rgba(0,0,0,.35);
 }
+
 
 /* ========== Base ========== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,12 +59,31 @@ body {
 .task-input__field:focus, .task-input__date:focus, .task-input__priority:focus { outline: none; border-color: var(--primary); }
 .input-help { color: var(--text-muted); font-size: 13px; margin-top: 6px; display: inline-block; }
 
-/* Buttons */
+/* ========== Buttons (light) ========== */
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 8px; cursor: pointer; }
 .btn--primary { background: var(--primary); color: #fff; }
 .btn--primary:hover { background: var(--primary-hover); }
 .btn--danger { background: var(--danger); color: #fff; }
 .btn--danger:hover { filter: brightness(.95); }
+
+/* ========== Buttons (dark overrides) ========== */
+[data-theme="dark"] .btn--primary { background: #818cf8; color: #0b1020; }
+[data-theme="dark"] .btn--primary:hover { background: #9aa4ff; }
+[data-theme="dark"] .btn--danger { background: #f87171; color: #0b1020; }
+[data-theme="dark"] .btn--danger:hover { background: #fb8a8a; }
+
+/* Improve theme toggle legibility in dark */
+[data-theme="dark"] .theme-toggle { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.28); color: #f9fafb; }
+[data-theme="dark"] .theme-toggle:hover { background: rgba(255,255,255,.24); }
+
+/* ========== Inputs & Text visibility ========== */
+.task-input__field, .task-input__date, .task-input__priority { color: var(--text-primary); }
+.task-input__field::placeholder { color: #9ca3af; }
+[data-theme="dark"] .task-input__field::placeholder { color: #9ca3af; }
+
+/* Ensure task text stands out */
+.task-item .task-text { color: var(--text-primary); line-height: 1.5; word-break: break-word; font-size: 1rem; }
+[data-theme="dark"] .task-item .task-text { color: #f3f4f6; }
 
 /* ========== Stats ========== */
 .task-stats { margin: 20px 0; }
@@ -132,3 +143,11 @@ body {
     .header__title { font-size: 18px; }
     .task-item { padding: 12px; }
 }
+
+/* Show Light Mode button only in dark theme */
+.hide-in-light { display: none; }
+[data-theme="dark"] .hide-in-light { display: inline-flex; }
+
+/* Notifications adapt to theme */
+.notification { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); }
+
