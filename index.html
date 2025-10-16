@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Task Tracker</title>
+    <title>Student Task Tracker - Daniel Diaz</title>
+    <meta name="description" content="A modern task tracker application for students to manage their tasks with priorities, due dates, and progress tracking.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
     <header class="header">
@@ -15,7 +18,7 @@
             </h1>
             <div class="header__controls">
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
-                    <i class="fas fa-moon" id="themeIcon"></i>
+                    <i class="" id="themeIcon"></i>
                 </button>
             </div>
         </div>
@@ -37,7 +40,6 @@
                             required
                             aria-describedby="task-help"
                         >
-                        <!-- NEW: Due Date -->
                         <label for="dueDate" class="sr-only">Due Date</label>
                         <input
                             type="date"
@@ -45,7 +47,6 @@
                             class="task-input__date"
                             aria-label="Due date"
                         >
-                        <!-- NEW: Priority -->
                         <label for="prioritySelect" class="sr-only">Priority</label>
                         <select id="prioritySelect" class="task-input__priority" aria-label="Priority">
                             <option value="high">High</option>
@@ -60,7 +61,6 @@
                     <small id="task-help" class="input-help">Press Enter or click Add Task to create a new task</small>
                 </form>
             </section>
-
 
             <!-- Task Statistics -->
             <section class="task-stats" aria-labelledby="stats-title">
@@ -98,30 +98,83 @@
 
             <!-- Task List Section -->
             <section class="task-list-section" aria-labelledby="task-list-title">
-                <h2 id="task-list-title" class="section-title">Your Tasks</h2>
+                <h2 id="task-list-title" class="section-title"> Your Tasks</h2>
                 <div class="task-list" id="taskList" role="list" aria-live="polite">
                     <div class="empty-state" id="emptyState">
-                        <i class="fas fa-clipboard-list empty-icon" aria-hidden="true"></i>
-                        <h3>Welcome to my Task Tracker!</h3>
-                        <p>Start by adding your first task above.</p>
+                        <div class="empty-state-content">
+                            <i class="fas fa-clipboard-list empty-icon" aria-hidden="true"></i>
+                            <h3 class="empty-title"> Add kana task mo erp!</h3>
+                            <div class="empty-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-star" aria-hidden="true"></i>
+                                    <span>Set task sa life mo</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-calendar" aria-hidden="true"></i>
+                                    <span>Add due dates if sano lang ang task mo</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                    <span>Track sa task mo na complete na</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
+
+            <!-- Task display in the article-->
+            <template id="taskTemplate">
+                <article class="task-item" role="article">
+                    <header class="task-header">
+                        <div class="task-checkbox" 
+                             role="checkbox" 
+                             tabindex="0"
+                             data-action="toggle"
+                             aria-label="Toggle task completion">
+                        </div>
+                        <h3 class="task-title" data-action="toggle"></h3>
+                        <div class="task-actions">
+                            <button class="btn btn--danger" data-action="delete" aria-label="Delete task" title="Delete task">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </header>
+                    <footer class="task-meta">
+                        <div class="task-details">
+                            <span class="task-created">
+                                <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+                                <span class="created-text"></span>
+                            </span>
+                            <span class="task-due">
+                                <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                                <span class="due-text"></span>
+                            </span>
+                            <span class="priority-badge"></span>
+                        </div>
+                    </footer> 
+                </article>
+            </template>
         </div>
     </main>
 
+    <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p class="footer__content">
-                <i class="fas fa-user-graduate" aria-hidden="true"></i>
-                <strong>Daniel Diaz</strong> | Section: <strong>BSIT 3-4</strong>
-            </p>
-            <p class="footer__year">
-                 2025 Student Task Tracker
-            </p>
+            <div class="footer__content">
+                <p class="footer__info">
+                    
+                    <strong>Daniel Diaz</strong> | Section: <strong>BSIT 3-4</strong>
+                </p>
+                <p class="footer__year">
+                    
+                    2025 Student Task Tracker
+                </p>
+            </div>
         </div>
     </footer>
 
-    <script src="main.js"></script>
+    <!-- Scripts -->
+    <script src="script.js"></script>
 </body>
 </html>

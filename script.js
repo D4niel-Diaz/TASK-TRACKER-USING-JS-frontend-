@@ -1,4 +1,3 @@
-// Student Task Tracker Application
 class TaskTracker {
     constructor() {
         this.tasks = this.loadTasks();
@@ -8,31 +7,36 @@ class TaskTracker {
         this.renderTasks();
         this.updateStats();
         this.initializeTheme();
+        
+        // Ensure empty state is visible if no tasks
+        if (this.tasks.length === 0) {
+            this.showEmptyState();
+        }
     }
 
     // --- Small helpers ---
     getEl(id) { return document.getElementById(id); }
-
+    // Persist and render tasks
     persistAndRender(successMessage) {
         this.saveTasks();
         this.renderTasks();
         this.updateStats();
         if (successMessage) this.showNotification(successMessage, 'success');
     }
-
+    // Format date
     formatDate(iso) {
         return new Date(iso).toLocaleDateString();
     }
-
+    // Format time
     formatTime(iso) {
         return new Date(iso).toLocaleTimeString();
     }
-
+    // Build priority badge
     buildPriorityBadge(priority) {
         const label = priority.charAt(0).toUpperCase() + priority.slice(1);
         return `<span class="badge badge--${priority}">${label}</span>`;
     }
-
+    // Create notification element
     createNotificationElement(message, type) {
         const el = document.createElement('div');
         el.className = `notification notification--${type}`;
@@ -64,14 +68,14 @@ class TaskTracker {
         this.totalTasksEl = this.getEl('totalTasks');
         this.completedTasksEl = this.getEl('completedTasks');
         this.pendingTasksEl = this.getEl('pendingTasks');
-        
+        // Check if required DOM elements are found
         if (!this.taskForm || !this.taskInput || !this.taskList || !this.emptyState) {
             console.error('Required DOM elements not found');
             return;
         }
     }
 
-    // Attach event listeners
+    // ATTACH EVENT LISTENERS
     attachEventListeners() {
         // Task form submission
         if (this.taskForm) {
@@ -84,14 +88,14 @@ class TaskTracker {
         // Removed explicit dark/light buttons to keep single toggle UX
         document.addEventListener('keydown', (e) => this.handleKeyboardShortcuts(e));
         
-        // Event delegation for all task interactions
+        // Use event delegation for all task interactions
         if (this.taskList) {
             this.taskList.addEventListener('click', (e) => {
                 const item = e.target.closest('.task-item');
                 if (!item) return;
                 const id = item.dataset.id;
 
-                // Toggle if clicking text or checkbox region
+                // when clicking the text or checkbox region
                 const toggleHost = e.target.closest('[data-action="toggle"]');
                 if (toggleHost) {
                     this.toggleTask(id);
@@ -105,24 +109,17 @@ class TaskTracker {
                 }
             });
 
-            // Keyboard support on delegated elements
-            this.taskList.addEventListener('keydown', (e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return;
-                const toggleHost = e.target.closest('[data-action="toggle"]');
-                if (!toggleHost) return;
-                e.preventDefault();
-                const item = e.target.closest('.task-item');
-                if (item) this.toggleTask(item.dataset.id);
-            });
+           
         }
     }
 
-    // Handle task form submission
+    // HANDLE TASK FORM SUBMISSION USING PREVENTDEFAULT
     handleAddTask(e) {
         e.preventDefault();
         const text = this.taskInput.value.trim();
         if (!text) return;
-
+        // Create task object
+        // Get due date and priority from inputs
         const task = {
             id: Date.now().toString(),
             text,
@@ -131,7 +128,7 @@ class TaskTracker {
             dueDate: this.dueDateInput && this.dueDateInput.value ? this.dueDateInput.value : null,
             priority: this.prioritySelect && this.prioritySelect.value ? this.prioritySelect.value : 'medium'
         };
-
+        // Add task to the beginning of the tasks array
         this.tasks.unshift(task);
         this.taskInput.value = '';
         if (this.dueDateInput) this.dueDateInput.value = '';
@@ -141,7 +138,7 @@ class TaskTracker {
         this.persistAndRender('Task added successfully!');
     }
 
-    // Toggle task completion
+   // Toggle task completion
     toggleTask(id) {
         const task = this.tasks.find(t => t.id === id);
         if (!task) return;
@@ -152,67 +149,95 @@ class TaskTracker {
     // Delete task
     deleteTask(id) {
         if (!confirm('Are you sure you want to delete this task?')) return;
+        
         const before = this.tasks.length;
         this.tasks = this.tasks.filter(t => t.id !== id);
+        
         if (this.tasks.length === before) {
             this.showNotification('Task not found!', 'error');
             return;
         }
-        this.persistAndRender('Task deleted successfully!');
+        
+        // Save tasks, render tasks, update stats, and show notification
+        this.saveTasks();
+        this.renderTasks();
+        this.updateStats();
+        this.showNotification('Task deleted successfully!', 'success');
     }
 
     // Render tasks
     renderTasks() {
         if (this.tasks.length === 0) {
+            // Clear any existing task articles but keep the empty state
+            const existingTasks = this.taskList.querySelectorAll('article');
+            existingTasks.forEach(task => task.remove());
             this.showEmptyState();
             return;
         }
         this.hideEmptyState();
-        this.taskList.innerHTML = this.tasks.map(task => this.createTaskElement(task)).join('');
+        
+        // Clear existing tasks
+        this.taskList.innerHTML = '';
+        
+        // Create and append task elements
+        this.tasks.forEach(task => {
+            const taskElement = this.createTaskElement(task);
+            this.taskList.appendChild(taskElement);
+        });
     }
 
-    // Build task HTML
+    // Build task HTML using template
     createTaskElement(task) {
+        const template = document.getElementById('taskTemplate');
+        const clone = template.content.cloneNode(true);
+        const article = clone.querySelector('.task-item');
+        
+        // Set task data attributes and classes
+        article.setAttribute('data-id', task.id);
+        article.setAttribute('aria-labelledby', `task-${task.id}`);
+        if (task.completed) {
+            article.classList.add('completed');
+        }
+        
+        // Update checkbox
+        const checkbox = article.querySelector('.task-checkbox');
+        checkbox.setAttribute('aria-checked', task.completed);
+        if (task.completed) {
+            checkbox.classList.add('checked');
+            checkbox.innerHTML = '<i class="fas fa-check"></i>';
+        }
+        
+        // Update title
+        const title = article.querySelector('.task-title');
+        title.setAttribute('id', `task-${task.id}`);
+        title.textContent = task.text;
+        
+        // Update metadata
+        const createdText = article.querySelector('.created-text');
+        const dueText = article.querySelector('.due-text');
+        const priorityBadge = article.querySelector('.priority-badge');
+        
         const createdDate = this.formatDate(task.createdAt);
         const createdTime = this.formatTime(task.createdAt);
         const dueLabel = task.dueDate ? this.formatDate(task.dueDate) : 'No due date';
         const priority = (task.priority || 'medium');
         
-        return `
-            <div class="task-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
-                <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
-                     role="checkbox" 
-                     aria-checked="${task.completed}"
-                     tabindex="0"
-                     data-action="toggle">
-                    ${task.completed ? '<i class="fas fa-check"></i>' : ''}
-                </div>
-                <div class="task-text" data-action="toggle">${this.escapeHtml(task.text)}</div>
-                <div class="task-actions">
-                    <button class="btn btn--danger" data-action="delete" aria-label="Delete task" title="Delete task">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>
-                <div class="task-meta" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap;">
-                    <span>Created: ${createdDate} at ${createdTime}</span>
-                    <span>•</span>
-                    <span>Due: ${dueLabel}</span>
-                    ${this.buildPriorityBadge(priority)}
-                </div>
-            </div>
-        `;
+        createdText.textContent = `Created: ${createdDate} at ${createdTime}`;
+        dueText.textContent = `Due: ${dueLabel}`;
+        priorityBadge.innerHTML = this.buildPriorityBadge(priority);
+        
+        return article;
     }
 
     // Empty state helpers
     showEmptyState() {
         this.emptyState.style.display = 'block';
-        this.emptyState.innerHTML = `
-            <i class="fas fa-clipboard-list empty-icon" aria-hidden="true"></i>
-            <h3>No tasks yet</h3>
-            <p>Add your first task above to get started!</p>
-        `;
+        this.emptyState.style.visibility = 'visible';
+        // Don't override the existing HTML content - just show it
     }
-    hideEmptyState() { this.emptyState.style.display = 'none'; }
+    hideEmptyState() { 
+        this.emptyState.style.display = 'none'; 
+    }
 
     // Stats
     updateStats() {
@@ -241,10 +266,11 @@ class TaskTracker {
         const next = current === 'dark' ? 'light' : 'dark';
         this.setTheme(next, true);
     }
+    // Set theme
     setTheme(theme, showNotification = true) {
         document.documentElement.setAttribute('data-theme', theme);
         localStorage.setItem('theme', theme);
-        if (this.themeIcon) this.themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        if (this.themeIcon) this.themeIcon.textContent = theme === 'dark' ? 'dark' : 'light';
         if (this.themeToggle) {
             this.themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
             this.themeToggle.setAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
@@ -261,16 +287,26 @@ class TaskTracker {
         }
     }
 
-    // Notifications
+
+    // NOTIFICATIONS USING REMOVE DOM ELEMENTS
     showNotification(message, type = 'info') {
         document.querySelectorAll('.notification').forEach(n => n.remove());
         const notification = this.createNotificationElement(message, type);
+
+
+
+        // append the notification to the body using appendChild
         document.body.appendChild(notification);
         setTimeout(() => { notification.style.animation = 'fadeOut .3s ease-out'; setTimeout(() => notification.remove(), 300); }, 3000);
     }
     getNotificationIcon(type) {
-        const map = { success: '✅', error: '⚠️', warning: '⚠️', info: 'ℹ️' };
-        return map[type] || 'ℹ️';
+        const map = { 
+            success: '✓', 
+            error: '✗', 
+            warning: '⚠', 
+            info: 'ℹ' 
+        };
+        return map[type] || '';
     }
 
     // Utils
@@ -291,14 +327,7 @@ class TaskTracker {
     }
 }
 
-// Add fadeOut animation to CSS
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes fadeOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(100%); } }
-`;
-document.head.appendChild(style);
-
-// Initialize
+// Initialize the application
 document.addEventListener('DOMContentLoaded', () => {
     try { window.taskTracker = new TaskTracker(); }
     catch (error) {
